@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حجزي — موقع حجز مواعيد (مشروع تجريبي)</title>
+<style>
+:root{--o:#ff7a1a;--o2:#ffb26b;--bg:#0d0d0f;--card:#17171b;--line:#26262c;--txt:#f5f3ef;--mut:#a7a39c}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;border-bottom:1px solid var(--line)}
+.logo{font-size:26px;font-weight:800}.logo span{color:var(--o)}
+.badge{font-size:12px;color:var(--o);border:1px solid var(--o);border-radius:99px;padding:4px 12px}
+main{max-width:860px;margin:40px auto;padding:0 20px}
+h1{font-size:30px;margin-bottom:6px}
+.sub{color:var(--mut);margin-bottom:28px}
+.steps{display:flex;gap:8px;margin-bottom:26px}
+.step{flex:1;text-align:center;font-size:13px;color:var(--mut);padding:8px;border-bottom:2px solid var(--line)}
+.step.on{color:var(--o);border-color:var(--o);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.svc .opt{border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;transition:.15s}
+.svc .opt:hover{border-color:var(--o2)}
+.svc .opt.sel{border-color:var(--o);background:#20140a}
+.opt b{display:block;font-size:17px;margin-bottom:4px}
+.opt small{color:var(--mut)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{min-width:74px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px 8px;cursor:pointer}
+.day.sel{border-color:var(--o);background:#20140a}
+.day small{display:block;color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+.slot.sel{border-color:var(--o);background:#20140a;font-weight:700}
+.slot.taken{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101014;color:var(--txt);font-size:15px}
+input:focus{outline:none;border-color:var(--o)}
+.btn{display:inline-block;margin-top:22px;background:var(--o);color:#111;font-weight:800;border:0;border-radius:12px;padding:14px 34px;font-size:16px;cursor:pointer}
+.btn:hover{background:var(--o2)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--mut);margin-right:10px}
+.hidden{display:none}
+.done{text-align:center;padding:30px 10px}
+.done .tick{width:74px;height:74px;border-radius:50%;background:#12341c;color:#4ade80;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut);font-weight:600}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">حجز<span>ي</span></div>
+  <div class="badge">مشروع تجريبي — Demo</div>
+</header>
+<main>
+  <h1>احجز موعدك في دقيقة</h1>
+  <p class="sub">اختر الخدمة واليوم والوقت، وهنأكد الحجز فورًا.</p>
+  <div class="steps">
+    <div class="step on" id="st1">1. الخدمة</div>
+    <div class="step" id="st2">2. اليوم والوقت</div>
+    <div class="step" id="st3">3. بياناتك</div>
+  </div>
+
+  <section class="panel" id="p1">
+    <div class="svc" id="svcList"></div>
+    <button class="btn" onclick="goStep(2)">التالي</button>
+    <button class="btn ghost" onclick="showMine()">حجوزاتي</button>
+  </section>
+
+  <section class="panel hidden" id="p2">
+    <label>اختر اليوم</label>
+    <div class="days" id="dayList"></div>
+    <label>اختر الوقت</label>
+    <div class="slots" id="slotList"></div>
+    <button class="btn" onclick="goStep(3)">التالي</button>
+    <button class="btn ghost" onclick="goStep(1)">رجوع</button>
+  </section>
+
+  <section class="panel hidden" id="p3">
+    <label>الاسم</label>
+    <input id="fName" placeholder="اكتب اسمك">
+    <label>رقم الموبايل</label>
+    <input id="fPhone" placeholder="01xxxxxxxxx" inputmode="tel">
+    <button class="btn" onclick="confirmBooking()">تأكيد الحجز</button>
+    <button class="btn ghost" onclick="goStep(2)">رجوع</button>
+  </section>
+
+  <section class="panel hidden" id="p4">
+    <div class="done">
+      <div class="tick">✓</div>
+      <h2>تم تأكيد حجزك</h2>
+      <p class="sub" id="sumLine"></p>
+      <button class="btn" onclick="resetAll()">حجز جديد</button>
+      <button class="btn ghost" onclick="showMine()">عرض حجوزاتي</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="p5">
+    <h2 style="margin-bottom:6px">حجوزاتي</h2>
+    <div id="mineWrap"></div>
+    <button class="btn ghost" onclick="resetAll()">رجوع</button>
+  </section>
+</main>
+<footer>مشروع تجريبي لعرض المهارات — البيانات تُحفظ محليًا في المتصفح فقط</footer>
+<script>
+const services=[
+ {id:'cut',name:'قص شعر',dur:'45 دقيقة',price:'150 ج'},
+ {id:'beard',name:'تهذيب ذقن',dur:'30 دقيقة',price:'80 ج'},
+ {id:'facial',name:'عناية بالبشرة',dur:'60 دقيقة',price:'250 ج'},
+ {id:'full',name:'باقة كاملة',dur:'90 دقيقة',price:'350 ج'},
+];
+const times=['10:00','11:00','12:00','13:00','16:00','17:00','18:00','19:00','20:00'];
+let sel={svc:null,day:null,time:null};
+const $=id=>document.getElementById(id);
+let memStore=[];
+function store(){try{return JSON.parse(localStorage.getItem('hajzy')||'[]')}catch(e){return memStore}}
+function saveStore(a){memStore=a;try{localStorage.setItem('hajzy',JSON.stringify(a))}catch(e){}}
+
+function renderSvc(){
+ $('svcList').innerHTML=services.map(s=>
+  `<div class="opt ${sel.svc===s.id?'sel':''}" onclick="pickSvc('${s.id}')">
+    <b>${s.name}</b><small>${s.dur} — ${s.price}</small></div>`).join('');
+}
+function pickSvc(id){sel.svc=id;renderSvc();}
+function nextDays(){
+ const out=[];const d=new Date();
+ const wd=['أحد','اثنين','ثلاثاء','أربع','خميس','جمعة','سبت'];
+ for(let i=0;i<14;i++){const x=new Date(d);x.setDate(d.getDate()+i);
+  out.push({key:x.toISOString().slice(0,10),label:wd[x.getDay()],num:x.getDate()+'/'+(x.getMonth()+1)});}
+ return out;
+}
+function renderDays(){
+ $('dayList').innerHTML=nextDays().map(d=>
+  `<div class="day ${sel.day===d.key?'sel':''}" onclick="pickDay('${d.key}')">
+    <small>${d.label}</small>${d.num}</div>`).join('');
+}
+function pickDay(k){sel.day=k;sel.time=null;renderDays();renderSlots();}
+function renderSlots(){
+ const taken=store().filter(b=>b.day===sel.day).map(b=>b.time);
+ $('slotList').innerHTML=times.map(t=>{
+  const tk=taken.includes(t);
+  return `<div class="slot ${sel.time===t?'sel':''} ${tk?'taken':''}"
+   ${tk?'':`onclick="pickTime('${t}')"`}>${t}</div>`;}).join('');
+}
+function pickTime(t){sel.time=t;renderSlots();}
+function goStep(n){
+ if(n===2&&!sel.svc){alert('اختر الخدمة أولًا');return;}
+ if(n===3&&(!sel.day||!sel.time)){alert('اختر اليوم والوقت أولًا');return;}
+ [1,2,3,4,5].forEach(i=>$('p'+i).classList.add('hidden'));
+ $('p'+n).classList.remove('hidden');
+ [1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=Math.min(n,3)));
+ if(n===2){renderDays();renderSlots();}
+}
+function confirmBooking(){
+ const name=$('fName').value.trim(),phone=$('fPhone').value.trim();
+ if(!name||!phone){alert('اكتب الاسم ورقم الموبايل');return;}
+ const svc=services.find(s=>s.id===sel.svc);
+ const all=store();all.push({...sel,svcName:svc.name,name,phone,at:Date.now()});
+ saveStore(all);
+ $('sumLine').textContent=`${name} — ${svc.name} يوم ${sel.day} الساعة ${sel.time}`;
+ goStep(4);
+}
+function showMine(){
+ const all=store().sort((a,b)=>a.day>b.day?1:-1);
+ $('mineWrap').innerHTML=all.length?
+  `<table><tr><th>الخدمة</th><th>اليوم</th><th>الوقت</th><th>الاسم</th></tr>`+
+  all.map(b=>`<tr><td>${b.svcName}</td><td>${b.day}</td><td>${b.time}</td><td>${b.name}</td></tr>`).join('')+
+  `</table>`:'<p class="sub">لا توجد حجوزات بعد.</p>';
+ goStep(5);
+}
+function resetAll(){sel={svc:null,day:null,time:null};$('fName').value='';$('fPhone').value='';renderSvc();goStep(1);}
+renderSvc();
+</script>
+</body>
+</html>
